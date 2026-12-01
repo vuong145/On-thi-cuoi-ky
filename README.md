@@ -40,6 +40,12 @@ pip install -r requirements.txt
 streamlit run web_on_tap.py
 ```
 
+## ⌨️ Phím tắt khi làm bài
+
+- Nhấn `1`, `2`, `3` hoặc `4` để chọn đáp án `A`, `B`, `C` hoặc `D` tương ứng.
+- Nhấn `Enter` để nộp bài.
+- Nhấn `←` / `→` để chuyển về câu trước hoặc câu tiếp theo.
+
 ## ☁️ Deploy lên Streamlit Cloud
 
 1. Push repo lên GitHub.

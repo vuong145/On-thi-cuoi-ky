@@ -3,10 +3,61 @@ import os
 import random
 
 import streamlit as st
+import streamlit.components.v1 as components
 from streamlit_local_storage import LocalStorage
 
 st.set_page_config(page_title="Ôn Thi Trắc Nghiệm", page_icon="📚")
 st.title("📚 Ôn Thi Trắc Nghiệm")
+
+components.html(
+    """
+    <script>
+    const app = window.parent;
+    if (!app.__quizKeyboardShortcutsInstalled) {
+      app.__quizKeyboardShortcutsInstalled = true;
+      app.document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.target.closest("input:not([type='radio']):not([type='checkbox']), textarea, select, [contenteditable='true'], [role='textbox']")) return;
+
+        const key = event.key.toLowerCase();
+        const findButton = (text) => [...app.document.querySelectorAll("button")]
+          .find((button) => button.innerText.includes(text) && !button.disabled);
+
+        const answerLetter = { "1": "A", "2": "B", "3": "C", "4": "D" }[key];
+        if (answerLetter) {
+          const answerGroup = [...app.document.querySelectorAll("[role='radiogroup']")]
+            .find((group) => group.getAttribute("aria-label")?.startsWith("Chọn đáp án của bạn"));
+          const answer = [...(answerGroup?.querySelectorAll("label") || [])]
+            .find((option) => new RegExp(`^${answerLetter}\\\\.`).test(option.innerText.trim()));
+          if (answer && !answer.querySelector("input")?.disabled) {
+            event.preventDefault();
+            answer.click();
+          }
+        } else if (key === "enter") {
+          const submit = findButton("Nộp bài");
+          if (submit) {
+            event.preventDefault();
+            submit.click();
+          }
+        } else if (key === "arrowleft") {
+          const previous = findButton("Câu trước");
+          if (previous) {
+            event.preventDefault();
+            previous.click();
+          }
+        } else if (key === "arrowright") {
+          const next = findButton("Câu tiếp theo");
+          if (next) {
+            event.preventDefault();
+            next.click();
+          }
+        }
+      }, true);
+    }
+    </script>
+    """,
+    height=0,
+)
 
 # Bộ lưu trữ cục bộ trên trình duyệt của người dùng
 local_storage = LocalStorage()
@@ -120,6 +171,7 @@ else:
 
 # ---------------- MENU CHỌN CHẾ ĐỘ HỌC (bên trái) ----------------
 st.sidebar.header("Chế độ học")
+st.sidebar.caption("Phím tắt: 1–4 chọn đáp án · Enter nộp bài · ←/→ chuyển câu")
 che_do = st.sidebar.radio(
     "Bạn muốn làm gì?",
     ["Thi thử vô tận", "Thi thử 50 câu", f"Luyện lại câu sai ({len(cac_cau_sai_da_luu)} câu)"],
