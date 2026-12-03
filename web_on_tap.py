@@ -188,14 +188,14 @@ except FileNotFoundError as loi:
 
 chu_de_hien_tai = None
 ngan_hang_thi_vo_tan = ngan_hang
-if ten_mon == MON_KTCT and "vô tận" in che_do:
+if ten_mon == MON_KTCT and "Luyện lại câu sai" not in che_do:
     cac_chu_de = lay_danh_sach_chu_de(ngan_hang)
     cac_lua_chon_chu_de = [TAT_CA_CHU_DE] + cac_chu_de if cac_chu_de else [TAT_CA_CHU_DE]
     if st.session_state.get("chu_de_ktct") not in cac_lua_chon_chu_de:
         st.session_state.chu_de_ktct = TAT_CA_CHU_DE
 
     chu_de_hien_tai = st.sidebar.selectbox(
-        "Chọn chủ đề KTCT:",
+        "Chọn chương KTCT:",
         cac_lua_chon_chu_de,
         key="chu_de_ktct",
     )
@@ -210,7 +210,7 @@ if ten_mon == MON_KTCT and "vô tận" in che_do:
 def tao_de_moi():
     """Xáo lại bộ đề của chế độ hiện tại và quay về câu đầu tiên."""
     if "50 câu" in che_do:
-        st.session_state.danh_sach_cau = random.sample(ngan_hang, min(50, len(ngan_hang)))
+        st.session_state.danh_sach_cau = random.sample(ngan_hang_thi_vo_tan, min(50, len(ngan_hang_thi_vo_tan)))
     elif "vô tận" in che_do:
         st.session_state.danh_sach_cau = random.sample(ngan_hang_thi_vo_tan, len(ngan_hang_thi_vo_tan))
     else:
@@ -243,7 +243,7 @@ danh_sach_cau = st.session_state.danh_sach_cau
 if not danh_sach_cau:
     if "Luyện lại câu sai" in che_do:
         st.info("Hiện tại bạn chưa có câu nào bị sai! Hãy chọn chế độ Thi thử bộ đề chung bên menu trái.")
-    elif "vô tận" in che_do and ten_mon == MON_KTCT and chu_de_hien_tai not in (None, TAT_CA_CHU_DE):
+    elif ten_mon == MON_KTCT and chu_de_hien_tai not in (None, TAT_CA_CHU_DE):
         st.info("Chủ đề này hiện chưa có câu hỏi. Hãy chọn chủ đề khác hoặc 'Tất cả chủ đề'.")
     else:
         st.info("Hiện chưa có câu hỏi cho lựa chọn hiện tại.")
