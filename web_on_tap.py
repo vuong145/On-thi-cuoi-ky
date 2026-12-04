@@ -23,15 +23,24 @@ components.html(
         const findButton = (text) => [...app.document.querySelectorAll("button")]
           .find((button) => button.innerText.includes(text) && !button.disabled);
 
-        const answerLetter = { "1": "A", "2": "B", "3": "C", "4": "D" }[key];
-        if (answerLetter) {
+        if (key === "arrowup" || key === "arrowdown") {
           const answerGroup = [...app.document.querySelectorAll("[role='radiogroup']")]
             .find((group) => group.getAttribute("aria-label")?.startsWith("Chọn đáp án của bạn"));
-          const answer = [...(answerGroup?.querySelectorAll("label") || [])]
-            .find((option) => new RegExp(`^${answerLetter}\\\\.`).test(option.innerText.trim()));
-          if (answer && !answer.querySelector("input")?.disabled) {
+          const answers = [...(answerGroup?.querySelectorAll("label") || [])]
+            .filter((option) => {
+              const input = option.querySelector("input[type='radio']");
+              return input && !input.disabled;
+            });
+          if (answers.length) {
+            const selectedIndex = answers.findIndex(
+              (option) => option.querySelector("input[type='radio']").checked
+            );
+            const direction = key === "arrowdown" ? 1 : -1;
+            const nextIndex = selectedIndex < 0
+              ? (direction > 0 ? 0 : answers.length - 1)
+              : (selectedIndex + direction + answers.length) % answers.length;
             event.preventDefault();
-            answer.click();
+            answers[nextIndex].click();
           }
         } else if (key === "enter") {
           const submit = findButton("Nộp bài");
@@ -175,7 +184,7 @@ else:
 
 # ---------------- MENU CHỌN CHẾ ĐỘ HỌC (bên trái) ----------------
 st.sidebar.header("Chế độ học")
-st.sidebar.caption("Phím tắt: 1–4 chọn đáp án · Enter nộp bài · ←/→ chuyển câu")
+st.sidebar.caption("Phím tắt: ↑/↓ chọn đáp án · Enter nộp bài · ←/→ chuyển câu")
 che_do = st.sidebar.radio(
     "Bạn muốn làm gì?",
     ["Thi thử vô tận", "Thi thử 50 câu", "Luyện lại câu sai"],
