@@ -141,7 +141,11 @@ def lay_danh_sach_chu_de(ngan_hang_cau_hoi):
 
 # ---------------- MENU CHỌN MÔN HỌC (bên trái) ----------------
 st.sidebar.header("Môn học")
-ten_mon = st.sidebar.selectbox("Chọn môn cần ôn tập:", list(MON_HOC.keys()))
+ten_mon = st.sidebar.selectbox(
+    "Chọn môn cần ôn tập:",
+    list(MON_HOC.keys()),
+    index=list(MON_HOC).index(MON_KTCT),
+)
 thong_tin_mon = MON_HOC[ten_mon]
 st.sidebar.caption(f"📖 Đang ôn: **{ten_mon}**")
 
@@ -174,8 +178,13 @@ st.sidebar.header("Chế độ học")
 st.sidebar.caption("Phím tắt: 1–4 chọn đáp án · Enter nộp bài · ←/→ chuyển câu")
 che_do = st.sidebar.radio(
     "Bạn muốn làm gì?",
-    ["Thi thử vô tận", "Thi thử 50 câu", f"Luyện lại câu sai ({len(cac_cau_sai_da_luu)} câu)"],
-    key="che_do_radio",
+    ["Thi thử vô tận", "Thi thử 50 câu", "Luyện lại câu sai"],
+    format_func=lambda che_do: (
+        f"Luyện lại câu sai ({len(cac_cau_sai_da_luu)} câu)"
+        if che_do == "Luyện lại câu sai"
+        else che_do
+    ),
+    key="che_do_radio_v2",
 )
 
 # Tải ngân hàng câu hỏi của môn đang chọn
