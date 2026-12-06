@@ -116,9 +116,7 @@ anh_che_gieu = sorted(
 )
 
 
-@st.cache_data
-def tai_ngan_hang_cau_hoi(thu_muc, file_json):
-    """Đọc ngân hàng câu hỏi của môn đang chọn (thử nhiều đường dẫn cho chắc)."""
+def _tim_duong_dan_json(thu_muc, file_json):
     cac_duong_dan = [
         os.path.join(THU_MUC_SCRIPT, thu_muc, file_json),
         os.path.join(THU_MUC_SCRIPT, thu_muc.lower(), file_json),
@@ -126,12 +124,22 @@ def tai_ngan_hang_cau_hoi(thu_muc, file_json):
         file_json,
     ]
     for duong_dan in cac_duong_dan:
-        try:
-            with open(duong_dan, "r", encoding="utf-8") as file:
-                return json.load(file)
-        except FileNotFoundError:
-            continue
+        if os.path.isfile(duong_dan):
+            return duong_dan
     raise FileNotFoundError(f"Không tìm thấy file '{file_json}' của môn '{thu_muc}'.")
+
+
+@st.cache_data
+def _doc_json(duong_dan, thoi_gian_sua):
+    # thoi_gian_sua nằm trong khóa cache: file đổi -> tự đọc lại, không dùng bản cũ
+    with open(duong_dan, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def tai_ngan_hang_cau_hoi(thu_muc, file_json):
+    """Đọc ngân hàng câu hỏi của môn đang chọn (tự làm mới khi file thay đổi)."""
+    duong_dan = _tim_duong_dan_json(thu_muc, file_json)
+    return _doc_json(duong_dan, os.path.getmtime(duong_dan))
 
 
 def lay_danh_sach_chu_de(ngan_hang_cau_hoi):
@@ -194,6 +202,8 @@ except FileNotFoundError as loi:
     st.error(str(loi))
     st.info("Hãy kiểm tra lại mục MON_HOC ở đầu file web_on_tap.py.")
     st.stop()
+
+st.sidebar.caption(f"📊 Tổng số câu của môn: **{len(ngan_hang)}**")
 
 chu_de_hien_tai = None
 ngan_hang_thi_vo_tan = ngan_hang
